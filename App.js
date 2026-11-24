@@ -59,7 +59,7 @@ export default function App() {
 const s = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fan: { flexDirection: 'row', marginBottom: 10 },
-  big: { width: 84, height: 120 },
+  big: { width: 100, height: 144 },
   logo: { ...font, fontSize: 120, color: C.cream, textShadowColor: C.ink, textShadowOffset: { width: 6, height: 8 }, textShadowRadius: 0 },
   tag: { ...font, color: C.cream, fontSize: 18, letterSpacing: 3, textShadowColor: C.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
   btns: { gap: 14, marginTop: 40, width: 240 },

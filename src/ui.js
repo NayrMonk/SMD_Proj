@@ -56,9 +56,9 @@ const CardBack = () => (
 );
 
 // Playing card. faceDown = card back. playable=false dims it and shakes when tapped.
-export function Card({ card, onPress, playable = true, faceDown, small, style }) {
+export function Card({ card, onPress, playable = true, faceDown, scale = 1.2, style }) {
   const ref = useRef(null);
-  const w = small ? 36 : 64, h = small ? 52 : 92;
+  const w = 64 * scale, h = 92 * scale;
   const tap = () => { if (!playable) ref.current?.shake(400); onPress?.(card); };
   const color = card ? C.suit[card.s] : C.red;
   return (
@@ -66,8 +66,8 @@ export function Card({ card, onPress, playable = true, faceDown, small, style })
       <Animatable.View ref={ref} style={[s.card, { width: w, height: h, backgroundColor: faceDown ? C.red : C.cream, opacity: playable ? 1 : 0.5 }, style]}>
         {faceDown ? <CardBack /> : (
           <>
-            <Text style={[s.rank, { color, fontSize: small ? 11 : 18 }]}>{card.r}</Text>
-            <Text style={{ color, fontSize: small ? 18 : 36, textAlign: 'center' }}>{SYM[card.s]}</Text>
+            <Text style={[s.rank, { color, fontSize: 18 * scale }]}>{card.r}</Text>
+            <Text style={{ color, fontSize: 36 * scale, textAlign: 'center' }}>{SYM[card.s]}</Text>
           </>
         )}
       </Animatable.View>
@@ -77,7 +77,7 @@ export function Card({ card, onPress, playable = true, faceDown, small, style })
 
 const s = StyleSheet.create({
   btn: { paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12, borderBottomColor: 'rgba(0,0,0,0.4)', borderTopWidth: 2, borderTopColor: 'rgba(255,255,255,0.35)', alignItems: 'center' },
-  btnTxt: { ...font, color: '#fff', fontSize: 22, letterSpacing: 1, textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
+  btnTxt: { ...font, color: '#fff', fontSize: 26, letterSpacing: 1, textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
   card: { borderRadius: 8, borderWidth: 3, borderColor: C.ink, padding: 3, justifyContent: 'space-between', elevation: 4, overflow: 'hidden' },
   rank: { ...font },
 });
