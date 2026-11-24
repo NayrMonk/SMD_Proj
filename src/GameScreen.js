@@ -2,10 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Modal, Pressable, StyleSheet } from 'react-native';
 import * as Animatable from 'react-native-animatable';
-import { LinearGradient } from 'expo-linear-gradient';
 import { newGame, nextRound, play, drawCard, botMove, legal, SYM, SUITS, RANKS, LIMIT } from './game';
 import { saveGame } from './firebase';
-import { C, Btn, Card, font } from './ui';
+import { C, Btn, Card, Swirl, font, panel } from './ui';
 
 const sortHand = (h) => [...h].sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || RANKS.indexOf(a.r) - RANKS.indexOf(b.r));
 
@@ -41,7 +40,8 @@ export default function GameScreen({ onExit }) {
   const restart = () => { saved.current = false; setSaveErr(false); setG(newGame()); };
 
   return (
-    <LinearGradient colors={[C.felt, C.dark]} style={s.root}>
+    <View style={s.root}>
+      <Swirl a="#1f6b50" b="#0b3b2e" />
       <View style={s.bar}>
         <Btn label="✕" color={C.blue} onPress={onExit} style={s.small} />
         <Text style={s.title}>ROUND {g.round}</Text>
@@ -126,7 +126,7 @@ export default function GameScreen({ onExit }) {
           </Animatable.View>
         </View>
       </Modal>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -136,7 +136,7 @@ const s = StyleSheet.create({
   small: { paddingVertical: 6, paddingHorizontal: 14, marginRight: 'auto' },
   title: { ...font, color: C.cream, fontSize: 18, textAlign: 'center' },
   row: { flexDirection: 'row', justifyContent: 'space-around', marginVertical: 12 },
-  bot: { alignItems: 'center', padding: 8, borderRadius: 12, borderWidth: 3, borderColor: 'transparent', backgroundColor: 'rgba(0,0,0,0.3)', minWidth: 96 },
+  bot: { alignItems: 'center', padding: 8, borderRadius: 12, borderWidth: 3, borderColor: 'transparent', backgroundColor: 'rgba(55,70,73,0.85)', minWidth: 96 },
   name: { ...font, color: C.cream, fontSize: 13, marginBottom: 4, textAlign: 'center' },
   sub: { ...font, color: C.cream, fontSize: 12, marginTop: 4 },
   mid: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', paddingVertical: 14, borderRadius: 100, backgroundColor: 'rgba(0,0,0,0.25)', marginVertical: 8 },
@@ -144,7 +144,7 @@ const s = StyleSheet.create({
   msg: { ...font, color: C.gold, textAlign: 'center', fontSize: 15, marginVertical: 10, minHeight: 20 },
   hand: { paddingTop: 20, paddingBottom: 30, paddingHorizontal: 6, gap: -14 },
   modal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 24 },
-  box: { backgroundColor: C.ink, borderRadius: 16, borderWidth: 4, borderColor: C.gold, padding: 20, gap: 8 },
+  box: { ...panel, gap: 8 },
   suitBtn: { backgroundColor: C.cream, borderRadius: 12, padding: 12, borderWidth: 3, borderColor: C.ink },
   line: { ...font, color: C.cream, fontSize: 15 },
   wide: { marginTop: 8 },
