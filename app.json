@@ -1,17 +1,20 @@
 {
   "expo": {
-    "name": "Project",
-    "slug": "Project",
+    "name": "502",
+    "slug": "502-game",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
+    "plugins": [
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#1a0f2e", "imageWidth": 220 }]
+    ],
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#c2272d",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
