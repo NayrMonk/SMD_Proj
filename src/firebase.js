@@ -1,14 +1,13 @@
-// Firestore score history (bonus task). Paste YOUR Firebase web-app config below.
-// Firebase console > Project settings > Your apps > Web app. Then enable Firestore (test mode).
+// Firestore score history (bonus task). Config comes from Firebase console > Project settings > Your apps > Web app.
 import { initializeApp } from 'firebase/app';
 import { initializeFirestore, collection, addDoc, getDocs, query, orderBy, limit } from 'firebase/firestore';
 
 const app = initializeApp({
-  apiKey: 'YOUR_API_KEY',
-  authDomain: 'YOUR_PROJECT.firebaseapp.com',
-  projectId: 'YOUR_PROJECT',
-  appId: 'YOUR_APP_ID',
-});
+  apiKey: 'AIzaSyA_i-bp9tj4DlemLhXMRWEEdbkJ2VRHREQ', // web keys are public identifiers, not secrets; Firestore rules protect the data
+  authDomain: 'smd-proj-61435.firebaseapp.com',
+  projectId: 'smd-proj-61435',
+  appId: '1:155876534081:web:ab63d8662cf80ef12be3c0',
+}); // ponytail: Analytics skipped, the web analytics SDK does not run in React Native
 const db = initializeFirestore(app, { experimentalForceLongPolling: true }); // long-polling is the reliable mode in React Native
 
 export const saveGame = (g) =>
