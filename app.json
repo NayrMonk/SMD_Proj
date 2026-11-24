@@ -7,7 +7,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "plugins": [
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#1a0f2e", "imageWidth": 220 }]
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "backgroundColor": "#c2272d", "imageWidth": 220 }]
     ],
     "ios": {
       "supportsTablet": true
