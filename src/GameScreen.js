@@ -45,7 +45,7 @@ export default function GameScreen({ onExit }) {
     return (
       <Animatable.View animation={active ? 'pulse' : undefined} iterationCount="infinite" style={[s.seat, active && { borderColor: C.gold }, p.out && { opacity: 0.35 }]}>
         <Text style={s.name}>{p.name}</Text>
-        <Card faceDown scale={0.75} />
+        <Card faceDown scale={0.85} />
         <Text style={s.sub}>{p.out ? 'OUT' : p.hand.length + ' cards'}</Text>
         <Text style={[s.sub, { color: C.gold }]}>{p.score}</Text>
       </Animatable.View>
@@ -70,16 +70,16 @@ export default function GameScreen({ onExit }) {
           <View style={s.center}>
             <View style={s.piles}>
               <View style={s.slot}>
-                <Card faceDown scale={1} onPress={() => myTurn && setG(drawCard(g))} />
+                <Card faceDown scale={1.15} onPress={() => myTurn && setG(drawCard(g))} />
                 <Text style={s.label}>{pen ? (pen.type === 'skip' ? 'ACCEPT SKIP' : 'TAKE ' + pen.n) : 'DRAW & PASS'}</Text>
               </View>
               <View style={s.slot}>
-                <Animatable.View key={g.discard.length} animation="bounceIn" duration={600}><Card card={top} scale={1} /></Animatable.View>
+                <Animatable.View key={g.discard.length} animation="bounceIn" duration={600}><Card card={top} scale={1.15} /></Animatable.View>
                 <Text style={s.label}>DISCARD</Text>
               </View>
             </View>
             <View style={s.badges}>
-              {g.suit && <Pip s={g.suit} size={40} color={'SC'.includes(g.suit) ? C.cream : undefined} />}
+              {g.suit && <Pip s={g.suit} size={52} color={'SC'.includes(g.suit) ? C.cream : undefined} />}
               {pen && <Animatable.Text animation="flash" iterationCount="infinite" style={s.pen}>{pen.type === 'skip' ? 'SKIP!' : '+' + pen.n}</Animatable.Text>}
             </View>
           </View>
@@ -90,11 +90,11 @@ export default function GameScreen({ onExit }) {
 
         {/* Your seat */}
         <View style={[s.seat, s.me, myTurn && { borderColor: C.gold }]}>
-          <Text style={[s.name, { color: myTurn ? C.gold : C.cream, fontSize: 22 }]}>{myTurn ? 'YOUR TURN' : g.players[0].out ? 'YOU ARE OUT' : 'WAITING…'}   ·   SCORE {g.players[0].score}</Text>
+          <Text style={[s.name, { color: myTurn ? C.gold : C.cream, fontSize: 26 }]}>{myTurn ? 'YOUR TURN' : g.players[0].out ? 'YOU ARE OUT' : 'WAITING…'}   ·   SCORE {g.players[0].score}</Text>
           <ScrollView horizontal contentContainerStyle={s.hand} showsHorizontalScrollIndicator={false}>
             {sortHand(g.players[0].hand).map((c) => (
-              <Animatable.View key={c.r + c.s} animation="fadeInUp" duration={400} style={{ marginRight: -18 }}>
-                <Card card={c} onPress={tap} playable={myTurn && legal(g, c)} style={myTurn && legal(g, c) && { marginTop: -14 }} />
+              <Animatable.View key={c.r + c.s} animation="fadeInUp" duration={400} style={{ marginRight: -34 }}>
+                <Card card={c} scale={1.5} onPress={tap} playable={myTurn && legal(g, c)} style={myTurn && legal(g, c) && { marginTop: -24 }} />
               </Animatable.View>
             ))}
           </ScrollView>
@@ -145,27 +145,27 @@ export default function GameScreen({ onExit }) {
 
 const s = StyleSheet.create({
   root: { flex: 1 },
-  wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingTop: 44, paddingHorizontal: 10 }, // maxWidth keeps the table phone-shaped on desktop
+  wrap: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center', paddingTop: 44, paddingBottom: 14, paddingHorizontal: 10 }, // maxWidth keeps the table phone-shaped on desktop
   bar: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 6 },
   small: { paddingVertical: 6, paddingHorizontal: 16 },
-  title: { ...font, color: C.cream, fontSize: 24, textAlign: 'center' },
-  midRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8 },
-  seat: { alignItems: 'center', padding: 8, borderRadius: 14, borderWidth: 3, borderColor: 'transparent', backgroundColor: 'rgba(55,70,73,0.85)', minWidth: 92 },
+  title: { ...font, color: C.cream, fontSize: 28, textAlign: 'center' },
+  midRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 8, flex: 1 },
+  seat: { alignItems: 'center', padding: 8, borderRadius: 14, borderWidth: 3, borderColor: 'transparent', backgroundColor: 'rgba(55,70,73,0.85)', minWidth: 86 },
   me: { alignSelf: 'stretch', paddingTop: 10 },
   center: { flex: 1, marginHorizontal: 8, padding: 8, borderRadius: 16, borderWidth: 3, borderStyle: 'dashed', borderColor: 'rgba(244,236,216,0.45)', backgroundColor: 'rgba(0,0,0,0.25)', alignItems: 'center' },
   piles: { flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' },
   slot: { alignItems: 'center' },
   badges: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 44 },
-  name: { ...font, color: C.cream, fontSize: 18, marginBottom: 4, textAlign: 'center' },
-  sub: { ...font, color: C.cream, fontSize: 16, marginTop: 2 },
-  label: { ...font, color: C.cream, fontSize: 15, marginTop: 6, textAlign: 'center' },
-  pen: { ...font, color: C.red, fontSize: 34, textShadowColor: C.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
-  msg: { ...font, color: C.gold, textAlign: 'center', fontSize: 22, marginVertical: 8, minHeight: 28 },
-  hand: { paddingTop: 22, paddingBottom: 12, paddingHorizontal: 18, flexGrow: 1, justifyContent: 'center' },
+  name: { ...font, color: C.cream, fontSize: 21, marginBottom: 4, textAlign: 'center' },
+  sub: { ...font, color: C.cream, fontSize: 19, marginTop: 2 },
+  label: { ...font, color: C.cream, fontSize: 17, marginTop: 6, textAlign: 'center' },
+  pen: { ...font, color: C.red, fontSize: 42, textShadowColor: C.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
+  msg: { ...font, color: C.gold, textAlign: 'center', fontSize: 26, marginVertical: 12, minHeight: 32 },
+  hand: { paddingTop: 34, paddingBottom: 20, paddingHorizontal: 18, flexGrow: 1, justifyContent: 'center' },
   modal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 24 },
   box: { ...panel, gap: 10, width: '100%', maxWidth: 480, alignSelf: 'center' },
   suitRow: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 8 },
   suitBtn: { backgroundColor: C.cream, borderRadius: 12, padding: 10, borderWidth: 3, borderColor: C.ink },
-  line: { ...font, color: C.cream, fontSize: 20 },
+  line: { ...font, color: C.cream, fontSize: 24 },
   wide: { marginTop: 8 },
 });
