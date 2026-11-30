@@ -7,7 +7,7 @@ import Svg, { Rect, Path, Ellipse, Defs, RadialGradient, Stop } from 'react-nati
 
 export const C = {
   slate: '#374649', cream: '#f4ecd8', ink: '#1b1f3b', red: '#e5484d', blue: '#2a6fdb', green: '#3f9b72', orange: '#f59e0b', gold: '#fbbf24',
-  suit: { S: '#1b1f3b', H: '#e5484d', D: '#f59e0b', C: '#2563eb' },
+  suit: { S: '#111111', H: '#d62828', D: '#d62828', C: '#111111' },
 };
 export const font = { fontFamily: 'PixelifySans_700Bold' }; // loaded in App.js
 
@@ -96,15 +96,14 @@ const Centre = ({ card, w, h }) => {
   );
 };
 
-// Playing card. faceDown = card back. playable=false dims it and shakes when tapped. Wild cards (J, 7 of hearts) get a gold edge.
+// Playing card. faceDown = card back. playable=false dims it and shakes when tapped.
 export function Card({ card, onPress, playable = true, faceDown, scale = 1.2, style }) {
   const ref = useRef(null);
   const w = 64 * scale, h = 92 * scale;
   const tap = () => { if (!playable) ref.current?.shake(400); onPress?.(card); };
-  const wild = card && (card.r === 'J' || (card.r === '7' && card.s === 'H'));
   return (
     <Pressable onPress={tap} disabled={!onPress}>
-      <Animatable.View ref={ref} style={[s.card, { width: w, height: h, backgroundColor: faceDown ? C.red : '#f8f5ea', borderColor: wild ? C.gold : C.ink, opacity: playable ? 1 : 0.5 }, style]}>
+      <Animatable.View ref={ref} style={[s.card, { width: w, height: h, backgroundColor: faceDown ? C.red : '#ffffff', borderColor: C.ink, opacity: playable ? 1 : 0.5 }, style]}>
         {faceDown ? <CardBack /> : (
           <>
             <Centre card={card} w={w} h={h} />

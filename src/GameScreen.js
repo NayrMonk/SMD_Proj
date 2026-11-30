@@ -79,7 +79,7 @@ export default function GameScreen({ onExit }) {
               </View>
             </View>
             <View style={s.badges}>
-              {g.suit && <Pip s={g.suit} size={40} color={g.suit === 'S' ? C.cream : undefined} />}
+              {g.suit && <Pip s={g.suit} size={40} color={'SC'.includes(g.suit) ? C.cream : undefined} />}
               {pen && <Animatable.Text animation="flash" iterationCount="infinite" style={s.pen}>{pen.type === 'skip' ? 'SKIP!' : '+' + pen.n}</Animatable.Text>}
             </View>
           </View>
