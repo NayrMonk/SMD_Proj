@@ -78,3 +78,11 @@ for (let n = 0; n < 200; n++) {
   assert(g.champ >= 0);
 }
 console.log('all tests passed');
+
+// error handling: a Jack without a valid suit is rejected (state unchanged); a normal game has an id for idempotent saves
+s = mk([[c('J', 'S'), c('9', 'S')], [c('4', 'D')], [c('4', 'S')]], c('5', 'D'));
+assert.equal(play(s, c('J', 'S')), s);
+assert.equal(play(s, c('J', 'S'), 'X'), s);
+assert.notEqual(play(s, c('J', 'S'), 'H'), s);
+assert(newGame().id);
+console.log('error-handling tests passed');

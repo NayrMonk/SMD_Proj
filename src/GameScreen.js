@@ -13,6 +13,7 @@ export default function GameScreen({ onExit }) {
   const [jack, setJack] = useState(null); // Jack waiting for a suit choice
   const [note, setNote] = useState(''); // warning for invalid taps
   const [saveErr, setSaveErr] = useState(false);
+  const [ask, setAsk] = useState(null); // 'restart' | 'exit' confirmation
   const saved = useRef(false);
   const myTurn = g.phase === 'play' && g.turn === 0;
   const top = g.discard[g.discard.length - 1];
@@ -21,7 +22,10 @@ export default function GameScreen({ onExit }) {
   // Bots move automatically after a short pause.
   useEffect(() => {
     if (g.phase !== 'play' || g.turn === 0) return;
-    const t = setTimeout(() => setG(botMove(g)), 1000);
+    const t = setTimeout(() => {
+      let n; try { n = botMove(g); } catch { n = g; }
+      setG(n === g ? drawCard(g) : n); // a bot can never freeze the game: if its move fails it just draws
+    }, 1000);
     return () => clearTimeout(t);
   }, [g]);
 
@@ -29,9 +33,10 @@ export default function GameScreen({ onExit }) {
 
   // Save the finished game to Firebase once.
   useEffect(() => {
-    if (g.phase === 'over' && !saved.current) { saved.current = true; saveGame(g).catch(() => setSaveErr(true)); }
+    if (g.phase === 'over' && !saved.current) { saved.current = true; save(); }
   }, [g.phase]);
 
+  const save = () => { setSaveErr(false); saveGame(g).catch(() => setSaveErr(true)); };
   const tap = (c) => {
     if (!myTurn) return setNote('Wait for your turn!');
     if (!legal(g, c)) return setNote(pen ? 'Answer the penalty or take it!' : "That card doesn't match!");
@@ -57,8 +62,8 @@ export default function GameScreen({ onExit }) {
       <Swirl a="#1f6b50" b="#0b3b2e" />
       <View style={s.wrap}>
         <View style={s.bar}>
-          <Btn label="✕" color={C.blue} onPress={onExit} style={s.small} />
-          <Btn label="↻" color={C.orange} onPress={restart} style={s.small} />
+          <Btn label="✕" color={C.blue} onPress={() => setAsk('exit')} style={s.small} />
+          <Btn label="↻" color={C.orange} onPress={() => setAsk('restart')} style={s.small} />
           <Text style={s.title}>ROUND {g.round}  ·  OUT AT {LIMIT}</Text>
         </View>
 
@@ -70,7 +75,7 @@ export default function GameScreen({ onExit }) {
           <View style={s.center}>
             <View style={s.piles}>
               <View style={s.slot}>
-                <Card faceDown scale={1.15} onPress={() => myTurn && setG(drawCard(g))} />
+                <Card faceDown scale={1.15} onPress={() => (myTurn ? setG(drawCard(g)) : setNote('Wait for your turn!'))} />
                 <Text style={s.label}>{pen ? (pen.type === 'skip' ? 'ACCEPT SKIP' : 'TAKE ' + pen.n) : 'DRAW & PASS'}</Text>
               </View>
               <View style={s.slot}>
@@ -102,7 +107,7 @@ export default function GameScreen({ onExit }) {
       </View>
 
       {/* Jack: choose a suit */}
-      <Modal transparent visible={!!jack} animationType="fade">
+      <Modal transparent visible={!!jack} animationType="fade" onRequestClose={() => setJack(null)}>
         <View style={s.modal}>
           <View style={s.box}>
             <Text style={s.title}>NAME A SUIT</Text>
@@ -113,6 +118,19 @@ export default function GameScreen({ onExit }) {
                 </Pressable>
               ))}
             </View>
+            <Btn label="CANCEL" color={C.blue} onPress={() => setJack(null)} style={s.wide} />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Confirm restart / exit so a stray tap can't throw the game away */}
+      <Modal transparent visible={!!ask} animationType="fade" onRequestClose={() => setAsk(null)}>
+        <View style={s.modal}>
+          <View style={s.box}>
+            <Text style={s.title}>{ask === 'exit' ? 'LEAVE THE GAME?' : 'RESTART THE GAME?'}</Text>
+            <Text style={s.line}>Your progress in this game will be lost.</Text>
+            <Btn label="YES" onPress={() => { const a = ask; setAsk(null); a === 'exit' ? onExit() : restart(); }} style={s.wide} />
+            <Btn label="NO" color={C.blue} onPress={() => setAsk(null)} style={s.wide} />
           </View>
         </View>
       </Modal>
@@ -129,7 +147,10 @@ export default function GameScreen({ onExit }) {
             {g.players.map((p) => (
               <Text key={p.name} style={[s.line, p.out && { opacity: 0.4 }]}>{p.name.padEnd(8)} +{String(p.last).padEnd(4)} = {p.score}{p.out ? '  OUT' : ''}</Text>
             ))}
-            {saveErr && g.phase === 'over' && <Text style={[s.label, { color: C.red }]}>History not saved (check Firebase)</Text>}
+            {saveErr && g.phase === 'over' && <>
+              <Text style={[s.label, { color: C.red }]}>History not saved (check internet / Firebase)</Text>
+              <Btn label="SAVE AGAIN" color={C.orange} onPress={save} style={s.wide} />
+            </>}
             {g.phase === 'over' ? (
               <>
                 <Btn label="PLAY AGAIN" onPress={restart} style={s.wide} />

@@ -43,7 +43,7 @@ function startRound(s, starter) {
 }
 
 export function newGame() {
-  const s = { players: ['You', 'Jimbo', 'Chicot', 'Perkeo'].map((name) => ({ name, hand: [], score: 0, out: false, last: 0 })), round: 0, lastWinner: 0 };
+  const s = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), players: ['You', 'Jimbo', 'Chicot', 'Perkeo'].map((name) => ({ name, hand: [], score: 0, out: false, last: 0 })), round: 0, lastWinner: 0 };
   startRound(s, 0);
   return s;
 }
@@ -81,6 +81,7 @@ export function play(state, card, suit) {
   const p = s.players[s.turn];
   const i = p.hand.findIndex((c) => c.r === card.r && c.s === card.s);
   if (s.phase !== 'play' || i < 0 || !legal(s, p.hand[i])) return state;
+  if (card.r === 'J' && !SUITS.includes(suit)) return state; // a Jack must name a valid suit
   const [c] = p.hand.splice(i, 1);
   s.discard.push(c);
   s.suit = c.r === 'J' ? suit : null;

@@ -1,5 +1,5 @@
 // Entry point: loads the pixel font, then switches between home / game / history (no navigation library needed).
-import { useEffect, useState } from 'react';
+import { Component, useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Animatable from 'react-native-animatable';
@@ -22,8 +22,25 @@ const Loading = ({ fontReady }) => (
   </View>
 );
 
-export default function App() {
-  const [loaded] = useFonts({ PixelifySans_700Bold });
+// Catches any render crash so the user sees a message + restart button instead of a blank screen.
+class Boundary extends Component {
+  state = { bad: false };
+  static getDerivedStateFromError() { return { bad: true }; }
+  render() {
+    if (!this.state.bad) return this.props.children;
+    return (
+      <View style={s.root}>
+        <Swirl />
+        <Text style={s.tag}>SOMETHING WENT WRONG</Text>
+        <Btn label="RESTART" onPress={() => this.setState({ bad: false })} style={{ marginTop: 24 }} />
+      </View>
+    );
+  }
+}
+
+function Main() {
+  const [fontOk, fontErr] = useFonts({ PixelifySans_700Bold });
+  const loaded = fontOk || !!fontErr; // if the font can't load, carry on with the system font
   const [screen, setScreen] = useState('home');
   const [wait, setWait] = useState(true);
   useEffect(() => { const t = setTimeout(() => setWait(false), 1500); return () => clearTimeout(t); }, []);
@@ -54,6 +71,10 @@ export default function App() {
         )}
     </>
   );
+}
+
+export default function App() {
+  return <Boundary><Main /></Boundary>;
 }
 
 const s = StyleSheet.create({
