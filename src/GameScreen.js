@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, ScrollView, Modal, Pressable, StyleSheet } from 'react-native';
 import * as Animatable from 'react-native-animatable';
-import { newGame, nextRound, play, drawCard, botMove, legal, SYM, SUITS, RANKS, LIMIT } from './game';
+import { newGame, nextRound, play, drawCard, botMove, legal, SUITS, RANKS, LIMIT } from './game';
 import { saveGame } from './firebase';
-import { C, Btn, Card, Swirl, font, panel } from './ui';
+import { C, Btn, Card, Pip, Swirl, font, panel } from './ui';
 
 const sortHand = (h) => [...h].sort((a, b) => SUITS.indexOf(a.s) - SUITS.indexOf(b.s) || RANKS.indexOf(a.r) - RANKS.indexOf(b.r));
 
@@ -58,6 +58,7 @@ export default function GameScreen({ onExit }) {
       <View style={s.wrap}>
         <View style={s.bar}>
           <Btn label="✕" color={C.blue} onPress={onExit} style={s.small} />
+          <Btn label="↻" color={C.orange} onPress={restart} style={s.small} />
           <Text style={s.title}>ROUND {g.round}  ·  OUT AT {LIMIT}</Text>
         </View>
 
@@ -78,7 +79,7 @@ export default function GameScreen({ onExit }) {
               </View>
             </View>
             <View style={s.badges}>
-              {g.suit && <Text style={{ fontSize: 40, color: g.suit === 'S' ? C.cream : C.suit[g.suit] }}>{SYM[g.suit]}</Text>}
+              {g.suit && <Pip s={g.suit} size={40} color={g.suit === 'S' ? C.cream : undefined} />}
               {pen && <Animatable.Text animation="flash" iterationCount="infinite" style={s.pen}>{pen.type === 'skip' ? 'SKIP!' : '+' + pen.n}</Animatable.Text>}
             </View>
           </View>
@@ -108,7 +109,7 @@ export default function GameScreen({ onExit }) {
             <View style={s.suitRow}>
               {SUITS.map((x) => (
                 <Pressable key={x} onPress={() => { setG(play(g, jack, x)); setJack(null); }} style={s.suitBtn}>
-                  <Text style={{ fontSize: 48, color: C.suit[x] }}>{SYM[x]}</Text>
+                  <Pip s={x} size={48} />
                 </Pressable>
               ))}
             </View>
@@ -164,7 +165,7 @@ const s = StyleSheet.create({
   modal: { flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', justifyContent: 'center', padding: 24 },
   box: { ...panel, gap: 10, width: '100%', maxWidth: 480, alignSelf: 'center' },
   suitRow: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 8 },
-  suitBtn: { backgroundColor: C.cream, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 16, borderWidth: 3, borderColor: C.ink },
+  suitBtn: { backgroundColor: C.cream, borderRadius: 12, padding: 10, borderWidth: 3, borderColor: C.ink },
   line: { ...font, color: C.cream, fontSize: 20 },
   wide: { marginTop: 8 },
 });

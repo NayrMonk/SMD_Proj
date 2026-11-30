@@ -1,10 +1,9 @@
 // Shared Balatro-style look: colours, pixel font, swirl background, panel, 3D button, playing card.
 import { useRef } from 'react';
-import { Text, View, Pressable, StyleSheet } from 'react-native';
+import { Text, View, Image, Pressable, StyleSheet } from 'react-native';
 import * as Animatable from 'react-native-animatable';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Rect, Path, Ellipse, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { SYM } from './game';
 
 export const C = {
   slate: '#374649', cream: '#f4ecd8', ink: '#1b1f3b', red: '#e5484d', blue: '#2a6fdb', green: '#3f9b72', orange: '#f59e0b', gold: '#fbbf24',
@@ -55,19 +54,62 @@ const CardBack = () => (
   </Svg>
 );
 
-// Playing card. faceDown = card back. playable=false dims it and shakes when tapped.
+// Pixel suit pips: 7x7 bitmaps drawn as SVG squares (same chunky look as the face-card art).
+const PIX = {
+  S: ['...#...', '..###..', '.#####.', '#######', '#######', '...#...', '..###..'],
+  H: ['.##.##.', '#######', '#######', '#######', '.#####.', '..###..', '...#...'],
+  D: ['...#...', '..###..', '.#####.', '#######', '.#####.', '..###..', '...#...'],
+  C: ['..###..', '..###..', '#######', '#######', '#.###.#', '...#...', '..###..'],
+};
+export const Pip = ({ s: suit, size, style, color }) => (
+  <Svg width={size} height={size} viewBox="0 0 7 7" style={style}>
+    <Path fill={color || C.suit[suit]} d={PIX[suit].flatMap((row, y) => [...row].map((ch, x) => (ch === '#' ? `M${x} ${y}h1v1h-1z` : ''))).join('')} />
+  </Svg>
+);
+
+// Face-card portraits (cropped from the "Balatro Court" reference art) shared by all four suits.
+const FACE = { J: require('../assets/cards/J.png'), Q: require('../assets/cards/Q.png'), K: require('../assets/cards/K.png') };
+// Pip positions for number cards: [column 0-2, row 0-4].
+const L = { 2: [[1, 0], [1, 4]], 3: [[1, 0], [1, 2], [1, 4]], 4: [[0, 0], [2, 0], [0, 4], [2, 4]], 5: [[0, 0], [2, 0], [1, 2], [0, 4], [2, 4]], 6: [[0, 0], [2, 0], [0, 2], [2, 2], [0, 4], [2, 4]] };
+L[7] = [...L[6], [1, 1]]; L[8] = [...L[7], [1, 3]];
+L[9] = [[0, 0], [2, 0], [0, 4 / 3], [2, 4 / 3], [0, 8 / 3], [2, 8 / 3], [0, 4], [2, 4], [1, 2]];
+L[10] = [...L[9].slice(0, 8), [1, 2 / 3], [1, 10 / 3]];
+
+// Corner index: rank over suit pip.
+const Corner = ({ card, w, h, flip }) => (
+  <View style={[{ position: 'absolute', alignItems: 'center', width: 0.24 * w }, flip ? { right: 0.04 * w, bottom: 0.03 * h, transform: [{ rotate: '180deg' }] } : { left: 0.04 * w, top: 0.03 * h }]}>
+    <Text style={[s.rank, { color: C.suit[card.s], fontSize: 0.24 * w, letterSpacing: card.r === '10' ? -2 : 0 }]}>{card.r}</Text>
+    <Pip s={card.s} size={0.2 * w} />
+  </View>
+);
+
+// Centre of the card: portrait for J/Q/K (fills the frame, never spills out), big pip for A, pip grid for 2-10.
+const Centre = ({ card, w, h }) => {
+  const bw = 0.56 * w, bh = 0.8 * h, p = 0.2 * w;
+  const box = { position: 'absolute', left: 0.22 * w, top: 0.1 * h, width: bw, height: bh };
+  if (FACE[card.r]) return <Image source={FACE[card.r]} resizeMode="cover" style={box} />;
+  if (card.r === 'A') return <View style={[box, { alignItems: 'center', justifyContent: 'center' }]}><Pip s={card.s} size={0.5 * w} /></View>;
+  return (
+    <View style={box}>
+      {L[card.r].map(([cx, cy], i) => <Pip key={i} s={card.s} size={p} style={{ position: 'absolute', left: (cx / 2) * (bw - p), top: (cy / 4) * (bh - p) }} />)}
+    </View>
+  );
+};
+
+// Playing card. faceDown = card back. playable=false dims it and shakes when tapped. Wild cards (J, 7 of hearts) get a gold edge.
 export function Card({ card, onPress, playable = true, faceDown, scale = 1.2, style }) {
   const ref = useRef(null);
   const w = 64 * scale, h = 92 * scale;
   const tap = () => { if (!playable) ref.current?.shake(400); onPress?.(card); };
-  const color = card ? C.suit[card.s] : C.red;
+  const wild = card && (card.r === 'J' || (card.r === '7' && card.s === 'H'));
   return (
     <Pressable onPress={tap} disabled={!onPress}>
-      <Animatable.View ref={ref} style={[s.card, { width: w, height: h, backgroundColor: faceDown ? C.red : C.cream, opacity: playable ? 1 : 0.5 }, style]}>
+      <Animatable.View ref={ref} style={[s.card, { width: w, height: h, backgroundColor: faceDown ? C.red : '#f8f5ea', borderColor: wild ? C.gold : C.ink, opacity: playable ? 1 : 0.5 }, style]}>
         {faceDown ? <CardBack /> : (
           <>
-            <Text style={[s.rank, { color, fontSize: 18 * scale }]}>{card.r}</Text>
-            <Text style={{ color, fontSize: 36 * scale, textAlign: 'center' }}>{SYM[card.s]}</Text>
+            <Centre card={card} w={w} h={h} />
+            <Corner card={card} w={w} h={h} />
+            <Corner card={card} w={w} h={h} flip />
           </>
         )}
       </Animatable.View>
@@ -78,6 +120,6 @@ export function Card({ card, onPress, playable = true, faceDown, scale = 1.2, st
 const s = StyleSheet.create({
   btn: { paddingVertical: 12, paddingHorizontal: 28, borderRadius: 12, borderBottomColor: 'rgba(0,0,0,0.4)', borderTopWidth: 2, borderTopColor: 'rgba(255,255,255,0.35)', alignItems: 'center' },
   btnTxt: { ...font, color: '#fff', fontSize: 26, letterSpacing: 1, textShadowColor: 'rgba(0,0,0,0.35)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 },
-  card: { borderRadius: 8, borderWidth: 3, borderColor: C.ink, padding: 3, justifyContent: 'space-between', elevation: 4, overflow: 'hidden' },
+  card: { borderRadius: 8, borderWidth: 3, borderColor: C.ink, elevation: 4, overflow: 'hidden' },
   rank: { ...font },
 });

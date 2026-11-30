@@ -16,7 +16,7 @@ const Loading = ({ fontReady }) => (
   <View style={s.root}>
     <Swirl />
     <Animatable.View animation={WOBBLE} iterationCount="infinite" duration={1800}>
-      <Card card={FAN[0]} style={s.big} />
+      <Card card={FAN[0]} scale={1.56} />
     </Animatable.View>
     {fontReady && <Animatable.Text animation="flash" iterationCount="infinite" duration={1800} style={[s.tag, { marginTop: 30 }]}>LOADING...</Animatable.Text>}
   </View>
@@ -40,7 +40,7 @@ export default function App() {
             <Animatable.View animation="bounceIn" style={s.fan}>
               {FAN.map((c, i) => (
                 <Animatable.View key={c.r} animation="pulse" iterationCount="infinite" duration={2600} delay={i * 400} style={{ transform: [{ rotate: c.rot }], marginHorizontal: -8 }}>
-                  <Card card={c} style={s.big} />
+                  <Card card={c} scale={1.56} />
                 </Animatable.View>
               ))}
             </Animatable.View>
@@ -59,7 +59,6 @@ export default function App() {
 const s = StyleSheet.create({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   fan: { flexDirection: 'row', marginBottom: 10 },
-  big: { width: 100, height: 144 },
   logo: { ...font, fontSize: 120, color: C.cream, textShadowColor: C.ink, textShadowOffset: { width: 6, height: 8 }, textShadowRadius: 0 },
   tag: { ...font, color: C.cream, fontSize: 18, letterSpacing: 3, textShadowColor: C.ink, textShadowOffset: { width: 2, height: 2 }, textShadowRadius: 0 },
   btns: { gap: 14, marginTop: 40, width: 240 },
